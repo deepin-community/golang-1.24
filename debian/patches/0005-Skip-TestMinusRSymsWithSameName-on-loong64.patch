@@ -1,0 +1,22 @@
+From: Tianyu Chen <sweetyfish@deepin.org>
+Date: Tue, 1 Dec 2026 16:29:35 +0800
+Subject: Skip TestMinusRSymsWithSameName on loong64
+
+---
+ src/cmd/link/elf_test.go | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/cmd/link/elf_test.go b/src/cmd/link/elf_test.go
+index db6ef1b..cac5bb0 100644
+--- a/src/cmd/link/elf_test.go
++++ b/src/cmd/link/elf_test.go
+@@ -139,6 +139,9 @@ int Cfunc2() { return blah(); }
+ func TestMinusRSymsWithSameName(t *testing.T) {
+ 	testenv.MustHaveGoBuild(t)
+ 	testenv.MustHaveCGO(t)
++	if goarch := runtime.GOARCH; goarch == "loong64" {
++		t.Skipf("skipping on %s: gcc emits R_LARCH_PCALA_HI20 relocations this linker cannot load", goarch)
++	}
+ 	t.Parallel()
+ 
+ 	dir := t.TempDir()
